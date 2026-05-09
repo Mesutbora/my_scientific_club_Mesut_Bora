@@ -37,7 +37,9 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open daarna `http://127.0.0.1:8000/`.
+Open daarna `http://127.0.0.1:8000/scientific_app/`.
+
+(De root `http://127.0.0.1:8000/` is enkel admin - dezelfde structuur als MySportApp.)
 
 ## Bestanden
 

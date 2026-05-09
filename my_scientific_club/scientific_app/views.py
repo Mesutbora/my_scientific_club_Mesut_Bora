@@ -16,7 +16,7 @@ def compound_interest(principal: float, rate: float, years: float):
     return round(final_amount, 2), round(total_interest, 2)
 
 
-def index(request):
+def calculate(request):
     context = {}
 
     if request.method == "POST":
@@ -26,26 +26,24 @@ def index(request):
             years = int(request.POST.get("years", 0))
         except ValueError:
             context["error"] = "Geef geldige numerieke waarden in."
-            return render(request, "scientific_app/index.html", context)
+        else:
+            final_amount, total_interest = compound_interest(principal, rate, years)
 
-        final_amount, total_interest = compound_interest(principal, rate, years)
+            InvestmentCalculation.objects.create(
+                principal=Decimal(str(principal)),
+                rate=Decimal(str(rate)),
+                years=years,
+                final_amount=Decimal(str(final_amount)),
+                total_interest=Decimal(str(total_interest)),
+            )
 
-        InvestmentCalculation.objects.create(
-            principal=Decimal(str(principal)),
-            rate=Decimal(str(rate)),
-            years=years,
-            final_amount=Decimal(str(final_amount)),
-            total_interest=Decimal(str(total_interest)),
-        )
-
-        context.update(
-            {
+            context.update({
                 "principal": principal,
                 "rate": rate,
                 "years": years,
                 "final_amount": final_amount,
                 "total_interest": total_interest,
-            }
-        )
+            })
 
-    return render(request, "scientific_app/index.html", context)
+    context["history"] = InvestmentCalculation.objects.order_by("-created_at")[:5]
+    return render(request, "index.html", context)
